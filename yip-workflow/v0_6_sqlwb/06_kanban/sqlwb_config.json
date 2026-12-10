@@ -1,0 +1,10 @@
+{
+  "sqlwb_dir": "C:\\Users\\18296\\Documents\\temp_product\\Test_realted\\AI-Powered_Tools\\Workbench-Build133-with-optional-libs",
+  "java": "C:\\Program Files\\Eclipse Adoptium\\jdk-17.0.21.9-hotspot\\bin\\java.exe",
+  "profile": "WLBI",
+  "timeout_min": 30,
+  "extra_args": [
+    "-abortOnError=true",
+    "-displayResult=true"
+  ]
+}

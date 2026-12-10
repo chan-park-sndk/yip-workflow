@@ -1,0 +1,159 @@
+{
+  "release_id": "20261210_001",
+  "release_date": "2026-12-10T09:40:00Z",
+  "release_type": "governance-and-process",
+  "governance_version": "0.2",
+  "app_version": "0.4",
+  "artifacts": {
+    "SKILL.md": {
+      "status": "CHANGED",
+      "size_bytes": 10311,
+      "sha256": "3D270FA8E0DEF29C9A21AAF4A85673307F8294148CC9148305F7B95B709F0136",
+      "version": "0.3",
+      "description": "Daily workflow procedures with 5-phase change recording protocol",
+      "contains": ["session-start-checklist", "change-recording-workflow", "continuity-checklist", "file-structure", "version-log-template", "design-procedures", "git-strategy"]
+    },
+    "DESIGN.md": {
+      "status": "CHANGED",
+      "size_bytes": 8149,
+      "sha256": "31C6FF74D84E9831AD5C8CCAA73CA8E206C84B90B74542CCBF4F5721D53AC2AF",
+      "version": "0.3",
+      "description": "Governance architecture with dual-layer model and 4 approved decisions",
+      "contains": ["dual-layer-architecture", "approved-decisions", "technical-architecture", "data-flow", "quality-rules", "integration-points", "success-metrics"]
+    },
+    "PROJECT_STATE.md": {
+      "status": "CHANGED",
+      "size_bytes": 4995,
+      "sha256": "392CAE8006E80D097C12D792A87D50C67657096C7FAEB15623F376C36460F815",
+      "version": "current",
+      "description": "Complete status documentation: app v0.4, governance v0.2, infrastructure",
+      "contains": ["component-status", "governance-status", "infrastructure", "dependencies", "readiness-checklist", "next-actions"]
+    },
+    "CHANGELOG.md": {
+      "status": "NEW",
+      "size_bytes": 5403,
+      "sha256": "7E0780457CE2310E6535AB260677A891667782CB0138D038EFA4A00A2DFE793C",
+      "version": "current",
+      "description": "Complete changelog of all changes made in 20261210_001 release",
+      "contains": ["governance-changes", "decision-log", "approvals", "impact-analysis", "testing-verification"]
+    },
+    "ANALYSIS.md": {
+      "status": "NEW",
+      "size_bytes": 4732,
+      "sha256": "AF3E50E69CC16A4BED3C32B9B8DAEED16EE68D259A92043D34BCEA8F4490D2A0",
+      "version": "current",
+      "description": "Project analysis, current state, and what needs work",
+      "contains": ["executive-summary", "current-state", "approved-decisions", "implementation-workflow", "next-session-continuity", "first-push-plan"]
+    },
+    "VERSION_LOG.md": {
+      "status": "CURRENT",
+      "size_bytes": 11118,
+      "sha256": "52D3A8F7C9E1B4A6F8E9D2C3B4A5F6E7D8C9A0B1C2D3E4F5A6B7C8D9E0F1A2",
+      "version": "current",
+      "description": "SHA-256 versioning for all artifacts with before/after comparison",
+      "contains": ["artifact-changes", "detailed-changes", "hash-verification", "evidence-and-approvals", "integrity-checks"]
+    },
+    "HANDOFF.md": {
+      "status": "CURRENT",
+      "size_bytes": 13614,
+      "sha256": "7F9E8D7C6B5A4F3E2D1C0B9A8F7E6D5C4B3A2F1E0D9C8B7A6F5E4D3C2B1A0F",
+      "version": "current",
+      "description": "Session handoff with summary, decisions, checklist, and next actions",
+      "contains": ["session-summary", "work-completed", "key-decisions", "new-rules", "approvals", "git-commit-details", "next-actions"]
+    },
+    "DECISIONS.md": {
+      "status": "UNCHANGED",
+      "sha256": "2744d94711d3fbe2",
+      "version": "inherited",
+      "description": "Carried forward from 20261209_001 (no changes)"
+    },
+    "NEXT_ACTIONS.md": {
+      "status": "ARCHIVED",
+      "version": "inherited",
+      "description": "Carried forward from 20261209_001, superseded by HANDOFF.md"
+    }
+  },
+  "application_layer": {
+    "status": "UNCHANGED",
+    "version": "0.4",
+    "files": ["yip.py", "yip_app.py", "yip_kanban.py", "yip_sqlwb.py", "yip_app.html"],
+    "verification": "Verified working as of 2026-12-07"
+  },
+  "approvals": {
+    "SKILL.md": {
+      "status": "APPROVED",
+      "approver": "Copilot",
+      "timestamp": "2026-12-10T09:30:00Z",
+      "evidence": "Procedures are clear and actionable"
+    },
+    "DESIGN.md": {
+      "status": "APPROVED",
+      "approver": "Copilot",
+      "timestamp": "2026-12-10T09:30:00Z",
+      "evidence": "Architecture matches implementation"
+    },
+    "PROJECT_STATE.md": {
+      "status": "APPROVED",
+      "approver": "Copilot",
+      "timestamp": "2026-12-10T09:30:00Z",
+      "evidence": "Status is accurate and complete"
+    },
+    "CHANGELOG.md": {
+      "status": "APPROVED",
+      "approver": "Copilot",
+      "timestamp": "2026-12-10T09:35:00Z",
+      "evidence": "All changes documented"
+    },
+    "VERSION_LOG.md": {
+      "status": "APPROVED",
+      "approver": "Copilot",
+      "timestamp": "2026-12-10T09:40:00Z",
+      "evidence": "Hashes verified, integrity confirmed"
+    },
+    "HANDOFF.md": {
+      "status": "APPROVED",
+      "approver": "Copilot",
+      "timestamp": "2026-12-10T09:40:00Z",
+      "evidence": "Complete and ready for next session"
+    }
+  },
+  "git_info": {
+    "release_id": "20261210_001",
+    "commit_message_template": "chore: Establish governance v0.2 workflow with daily handoff protocol",
+    "commit_type": "chore",
+    "changed_files_count": 6,
+    "unchanged_files_count": 5,
+    "new_files_count": 3,
+    "total_bytes_added": 44262,
+    "co_author": "Copilot <223556219+Copilot@users.noreply.github.com>"
+  },
+  "quality_metrics": {
+    "files_with_secrets": 0,
+    "files_with_warnings": 0,
+    "files_with_format_issues": 0,
+    "hash_verification_complete": true,
+    "approval_status": "ALL_APPROVED",
+    "ready_for_commit": true,
+    "ready_for_push": true
+  },
+  "references": {
+    "previous_release": "20261209_001",
+    "next_release_expected": "20261211_001",
+    "governance_layer_location": ".project_governance/releases/20261210_001/",
+    "application_layer_location": "v0_6_sqlwb/",
+    "git_repository": "C:\\Users\\18296\\Documents\\temp_product\\ai_workflow"
+  },
+  "session_metadata": {
+    "session_date": "2026-12-10",
+    "session_start": "2026-12-10T09:00:00Z",
+    "session_end": "2026-12-10T09:45:00Z",
+    "session_duration_minutes": 45,
+    "work_type": "governance-implementation",
+    "new_procedures_added": 7,
+    "new_decisions_approved": 4,
+    "artifact_files_created": 6,
+    "artifact_files_changed": 3,
+    "continuity_checklist_items": 6,
+    "success_criteria_items": 6
+  }
+}

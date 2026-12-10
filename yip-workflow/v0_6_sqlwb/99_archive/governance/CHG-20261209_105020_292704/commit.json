@@ -1,0 +1,11 @@
+{
+  "id": "CHG-20261209_105020_292704",
+  "project": "YIP",
+  "kind": "progress",
+  "time": "2026-12-09 10:50",
+  "files": {
+    "00_backbone\\PROJECT_STATE.md": "206015947e90f94053c4c198f5ca95ef49551e3a54b860433a667ad26bf743d1",
+    "00_backbone\\CHANGELOG.md": "9d3e3d96f3f1debc239ae3ee7d2041f07248e2397c038c9e8fb764bd757ce310",
+    "00_backbone\\handoffs\\2026-12-09_CHG-20261209_105020_292704_HANDOFF.md": "81f21b29055f080ddb3819ade6b71b155cdc14438f807a5540881ed389690a81"
+  }
+}

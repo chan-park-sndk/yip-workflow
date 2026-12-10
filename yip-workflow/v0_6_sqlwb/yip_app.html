@@ -1,0 +1,225 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><title>YIP Control</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<style>
+:root{--navy:#0B1F3A;--teal:#0E7C86;--org:#F2A33A;--light:#EEF3F7;--line:#D5DDE5;--txt:#1F2933;--gray:#5B6B7B;--red:#C0392B;--bg:#F7F9FB;--card:#fff}
+@media(prefers-color-scheme:dark){:root{--light:#1C2A3A;--line:#2E3E50;--txt:#E2E8F0;--gray:#9AA8B6;--bg:#0F1720;--card:#16212D}}
+*{box-sizing:border-box}body{margin:0;font-family:"Segoe UI",Calibri,sans-serif;color:var(--txt);background:var(--bg)}
+header{background:var(--navy);color:#fff;padding:12px 20px;display:flex;align-items:center;gap:16px;flex-wrap:wrap}
+header h1{font-size:18px;margin:0}header .sub{color:#CADCFC;font-size:12px}
+nav{display:flex;gap:4px;padding:0 20px;background:var(--card);border-bottom:1px solid var(--line);flex-wrap:wrap}
+nav button{border:0;background:none;padding:12px 14px;font-size:14px;cursor:pointer;color:var(--gray);border-bottom:3px solid transparent}
+nav button.on{color:var(--txt);font-weight:600;border-color:var(--teal)}
+main{padding:20px;max-width:1400px;margin:auto}
+.card{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:16px;margin-bottom:16px}
+h2{font-size:16px;margin:0 0 12px}h3{font-size:14px;margin:12px 0 8px;color:var(--teal)}
+table{border-collapse:collapse;width:100%}th,td{border-bottom:1px solid var(--line);padding:7px 8px;font-size:13px;text-align:left;vertical-align:top}
+th{background:var(--light)}
+.g{display:inline-block;width:22px;height:16px;border-radius:3px;margin-right:2px}
+.done{background:var(--teal)}.doing{background:var(--org)}.blocked{background:var(--red)}.todo{background:#CBD5E1}
+input,select,textarea{font:inherit;font-size:13px;padding:6px 8px;border:1px solid var(--line);border-radius:5px;background:var(--card);color:var(--txt)}
+textarea{width:100%;min-height:180px;font-family:Consolas,monospace}
+button.b{background:var(--teal);color:#fff;border:0;border-radius:5px;padding:7px 12px;cursor:pointer;font-size:13px}
+button.b.alt{background:var(--navy)}button.b.ghost{background:var(--card);color:var(--txt);border:1px solid var(--line)}
+button:focus-visible,a:focus-visible,select:focus-visible,input:focus-visible{outline:2px solid var(--org);outline-offset:2px}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:6px 0}
+.pill{display:inline-block;padding:2px 8px;border-radius:10px;font-size:12px;background:var(--light)}
+.gatebox{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.gatebox div{border:1px solid var(--line);border-radius:6px;padding:8px;font-size:12px}.gatebox select{width:100%;margin-top:4px}
+pre{background:var(--light);padding:12px;border-radius:6px;white-space:pre-wrap;font-size:12px;margin:0}
+#toast{position:fixed;right:16px;bottom:16px;max-width:480px;padding:10px 14px;border-radius:6px;color:#fff;display:none;font-size:13px;white-space:pre-wrap;z-index:9}
+.drop{border:2px dashed var(--teal);border-radius:8px;padding:18px;text-align:center;color:var(--gray)}.drop.over{background:var(--light)}
+a.lnk{color:var(--teal);cursor:pointer;text-decoration:underline}.hint{color:var(--gray);font-size:12px}
+.board{display:grid;grid-template-columns:repeat(6,minmax(170px,1fr));gap:10px;overflow-x:auto}
+.col{background:var(--light);border-radius:8px;padding:8px;min-height:260px}
+.col h4{margin:2px 4px 8px;font-size:13px;display:flex;justify-content:space-between}
+.col.over{outline:2px dashed var(--teal)}
+.kc{background:var(--card);border:1px solid var(--line);border-left:4px solid var(--teal);border-radius:6px;padding:8px;margin-bottom:8px;cursor:grab;font-size:12px}
+.kc.hi{border-left-color:var(--red)}.kc.mid{border-left-color:var(--org)}.kc.low{opacity:.6}
+.kc b{font-size:13px}.kc .l{font-size:16px;font-weight:700}.up{color:var(--red)}.dn{color:var(--teal)}
+.bar{height:14px;background:var(--teal);border-radius:2px}
+.kpi{display:flex;gap:10px;flex-wrap:wrap}.kpi div{background:var(--light);border-radius:6px;padding:8px 12px;font-size:12px}.kpi b{display:block;font-size:18px}
+.chart{width:100%;height:auto;display:block;overflow:visible}.qa{word-break:break-all}.chart text{fill:var(--gray);font-size:11px}
+.chart .grid{stroke:var(--line);stroke-width:1}.chart .ax{stroke:var(--gray);stroke-width:1}
+.lg{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:12px;margin-top:6px}.lg label{display:flex;align-items:center;gap:4px;cursor:pointer}
+.sw{display:inline-block;width:12px;height:12px;border-radius:2px}
+.seg button{border:1px solid var(--line);background:var(--card);color:var(--txt);padding:4px 10px;font-size:12px;cursor:pointer}
+.seg button.on{background:var(--teal);color:#fff;border-color:var(--teal)}.seg button:first-child{border-radius:5px 0 0 5px}.seg button:last-child{border-radius:0 5px 5px 0}
+.g2{display:grid;grid-template-columns:1fr 1fr;gap:16px}@media(max-width:900px){.g2{grid-template-columns:1fr}}
+@media(max-width:700px){.gatebox{grid-template-columns:repeat(2,1fr)}}
+</style></head><body>
+<header><h1>WLBI Yield Improvement · Control</h1><span class="sub" id="root"></span><span class="sub" id="now" style="margin-left:auto"></span><button class="b ghost" type="button" onclick="load()">Refresh</button></header>
+<nav id="tabs"></nav><main id="view"></main><div id="toast" role="status" aria-live="polite"></div>
+<script>
+const TABS=[["home","Today"],["kan","WLBI Kanban"],["inv","Investigations"],["sql","SQL Workbench"],["inbox","Inbox"],["dec","Decisions"],["jour","Journal"]];
+addEventListener("resize",()=>{clearTimeout(window._rz);window._rz=setTimeout(()=>tab=="kan"&&render(),200)});
+let S=null,tab="home",cur=null,selCard=null,grain="week",hidden=new Set();
+const PAL=["#0E7C86","#F2A33A","#C0392B","#0B1F3A","#7B61FF","#2E9E5B","#D96CB0","#8A6D3B"];
+const $=s=>document.querySelector(s),esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const fx=(v,d=3)=>v==null||isNaN(v)?"-":Number(v).toFixed(d);
+function toast(r){const t=$("#toast");t.textContent=r.msg||(r.ok?"OK":"Error");t.style.background=r.ok?"#0E7C86":"#C0392B";t.style.display="block";clearTimeout(t._h);t._h=setTimeout(()=>t.style.display="none",6000)}
+async function api(p,b){const r=await fetch(p,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(b)});const j=await r.json();toast(j);await load();return j}
+async function load(){S=await(await fetch("/api/state")).json();$("#root").textContent=S.root;$("#now").textContent=S.now;render()}
+function nav(){const bl=S.board.cards.filter(c=>c.column=="Backlog").length;$("#tabs").innerHTML=TABS.map(([k,l])=>`<button type="button" class="${k==tab?'on':''}" onclick="go('${k}')">${l}${k=='inbox'&&S.inbox.length?' ('+S.inbox.length+')':''}${k=='kan'&&bl?' ('+bl+')':''}</button>`).join("")}
+function go(k,id){tab=k;if(id)cur=id;render()}
+function gateBar(m){return Object.entries(m.gates).map(([k,v])=>`<span class="g ${v}" title="${esc(k)}: ${v}"></span>`).join("")}
+function curGate(m){const e=Object.entries(m.gates).find(([k,v])=>v!="done");return e?e[0]:"All done"}
+function invOpts(sel){return S.invs.map(x=>`<option ${x.id==sel?'selected':''}>${esc(x.id)}</option>`).join("")}
+function nextInvId(){const n=S.invs.map(x=>parseInt((x.id.match(/(\d+)$/)||[0,0])[1])).reduce((a,b)=>Math.max(a,b),0);return "INV-"+String(n+1).padStart(3,"0")}
+function render(){nav();const v=$("#view");
+if(tab=="home"){const tk=Object.keys(S.journal)[0];
+v.innerHTML=`<div class="card"><h2>Routine check</h2><pre>${esc(S.check)}</pre></div>
+<div class="card"><h2>Quick log</h2><div class="row"><select id="ql_id" aria-label="Investigation"><option value="">(general)</option>${invOpts(cur)}</select>
+<input id="ql_t" aria-label="Log text" style="flex:1;min-width:240px" placeholder="What did you do / find? (Enter to save)"><button type="button" class="b" onclick="qlog()">Log</button></div></div>
+<div class="card"><h2>Investigations</h2>${invTable()}</div>
+<div class="card"><h2>Today's journal</h2><pre>${esc(tk&&tk.startsWith(S.now.slice(0,10))?S.journal[tk]:"(no entries today)")}</pre></div>`;
+$("#ql_t").addEventListener("keydown",e=>{if(e.key=="Enter")qlog()})}
+else if(tab=="kan")v.innerHTML=kanban(),bindKanban();
+else if(tab=="inv"){const x=S.invs.find(i=>i.id==cur);
+v.innerHTML=`<div class="card"><h2>New investigation</h2><div class="row"><input id="n_id" aria-label="ID" value="${nextInvId()}"><input id="n_p" aria-label="Product" placeholder="Product e.g. B8X3"><input id="n_b" aria-label="Bin" placeholder="Bin e.g. DUMMYWL_VT"><button type="button" class="b" onclick="newInv()">Create</button></div></div>
+<div class="card"><h2>Investigations</h2>${invTable()}</div>${x?detail(x):'<p class="hint">Select an investigation above.</p>'}`}
+else if(tab=="inbox"){v.innerHTML=`<div class="card"><h2>Add files to 90_inbox</h2><div class="drop" id="drop">Drop files here (chat .md, plots, docs ...)<br><br><input type="file" id="fp" multiple aria-label="Choose files"></div></div>
+<div class="card"><h2>Inbox (${S.inbox.length})</h2>${S.inbox.length?`<table><tr><th>File</th><th>File to</th><th></th></tr>${S.inbox.map((f,k)=>`<tr><td>${esc(f)}</td><td><select id="fi_${k}">${invOpts(cur)}</select> <select id="fk_${k}"><option>chat</option><option>data</option><option>evidence</option><option>doc</option></select></td><td><button type="button" class="b" onclick="fileIt(${k})">File</button></td></tr>`).join("")}</table>`:'<p class="hint">Inbox is empty.</p>'}</div>`;
+dropZone("#drop","#fp",f=>upload(f,"/api/upload"))}
+else if(tab=="sql")sqlView();
+else if(tab=="dec"){v.innerHTML=`<div class="card"><h2>Decision log (append-only)</h2>${S.decisions.length?`<table><tr><th>Time</th><th>Inv</th><th>Decision</th><th>Rationale</th></tr>${S.decisions.map(d=>`<tr><td>${esc(d.time)}</td><td><a class="lnk" onclick="go('inv','${esc(d.inv)}')">${esc(d.inv)}</a></td><td><span class="pill">${esc(d.decision)}</span></td><td>${esc(d.rationale)}</td></tr>`).join("")}</table>`:'<p class="hint">No decisions yet.</p>'}</div>`}
+else if(tab=="jour"){v.innerHTML=Object.keys(S.journal).length?Object.entries(S.journal).map(([f,t])=>`<div class="card"><h2>${esc(f)}</h2><pre>${esc(t)}</pre></div>`).join(""):'<div class="card"><p class="hint">No journal yet.</p></div>'}}
+
+function kanban(){const B=S.board,c=S.kcfg,P=S.pareto,imp=B.imports.slice(-1)[0];
+const thr=c.threshold_pct,cards=B.cards,act=cards.filter(x=>!["Done","Keep"].includes(x.column));
+const tot=act.reduce((a,x)=>a+(x.below_threshold?0:x.loss_pct),0);
+let par="";if(P){const items=P.pareto.slice(0,15).map(p=>({l:p.label||p.bin,v:p.loss_pct}));
+par=`<p class="hint">Window ${esc(P.window.window)} vs previous ${esc(P.window.prev_window)} · ${P.window.qa?P.window.qa.wafers_in_window:'?'} wafers · pass yield ${P.window.qa?fx(P.window.qa.pass_yield_pct,2):'-'}%</p>${barChart({items,thr})}
+<details><summary class="hint" style="cursor:pointer">Table (top 15, Δ vs previous window)</summary><table><tr><th>Bin</th><th>Loss %</th><th>Prev %</th><th>Δ</th></tr>${P.pareto.slice(0,15).map(p=>`<tr><td>${p.loss_pct>=thr?'<b>':''}${esc(p.label||p.bin)}${p.loss_pct>=thr?'</b>':''}</td><td>${fx(p.loss_pct)}</td><td>${fx(p.prev_pct)}</td><td class="${p.delta>0?'up':'dn'}">${p.delta==null?'-':(p.delta>0?'▲':'▼')+fx(Math.abs(p.delta))}</td></tr>`).join("")}</table></details>
+<p class="hint qa">${esc(P.file)} · ${P.rows} rows · QA ${esc(JSON.stringify(P.window.qa||{}))}</p>`}
+const col=k=>{const cs=cards.filter(x=>x.column==k).sort((a,b)=>b.loss_pct-a.loss_pct);
+return`<div class="col" data-col="${esc(k)}"><h4><span>${esc(k)}</span><span class="pill">${cs.length}</span></h4>${cs.map(x=>{const cls=x.below_threshold?'low':x.loss_pct>=thr*2?'hi':'mid';
+return`<div class="kc ${cls}" draggable="true" data-id="${esc(x.id)}" tabindex="0" onclick="selCard='${esc(x.id)}';render()"><b>${esc(x.bin)}</b><div class="l">${fx(x.loss_pct)}%</div>
+<div>${x.delta==null?'':`<span class="${x.delta>0?'up':'dn'}">${x.delta>0?'▲':'▼'} ${fx(Math.abs(x.delta))}</span> vs prev`}</div>
+<div class="hint">${esc(x.product)} · ${esc(x.category)}${x.inv?' · '+esc(x.inv):''}${x.below_threshold?' · below thr':''}</div></div>`}).join("")}</div>`};
+const sc=cards.find(x=>x.id==selCard);
+return`<div class="card"><h2>1. Import WLBI loss (Spotfire export)</h2>
+<div class="row"><div class="drop" id="wdrop" style="flex:1;min-width:280px">Drop Spotfire CSV / TXT export here<br><br><input type="file" id="wfp" accept=".csv,.txt,.tsv" aria-label="Choose Spotfire export"></div>
+<div style="min-width:280px"><div class="kpi"><div>Last import<b>${imp?esc(imp.time):'-'}</b></div><div>Window<b>${imp?esc(imp.window):'-'}</b></div><div>Open loss ≥${thr}%<b>${fx(tot,2)}%</b></div></div>
+<div class="row"><button type="button" class="b ghost" onclick="api('/api/k_reimport',{})">Re-import latest file</button></div></div></div>
+<details><summary class="hint" style="cursor:pointer">Import settings (product, window, threshold, column mapping)</summary>
+<div class="row"><label>Product <input id="c_product" value="${esc(c.product)}" size="8"></label><label>Device filter <input id="c_device_filter" value="${esc(c.device_filter||'')}" placeholder="all" size="16"></label><label>Window days <input id="c_window_days" value="${c.window_days}" size="4"></label>
+<label>Threshold % <input id="c_threshold_pct" value="${c.threshold_pct}" size="5"></label>
+<label>Format <select id="c_format">${["auto","long","wide"].map(o=>`<option ${o==c.format?'selected':''}>${o}</option>`).join("")}</select></label>
+<label>Value is <select id="c_value_is">${["auto","loss_pct","loss_pct_mean","fail_count","yield_pct"].map(o=>`<option ${o==c.value_is?'selected':''}>${o}</option>`).join("")}</select></label></div>
+<div class="row"><label>Date col <input id="c_date_col" value="${esc(c.date_col)}" placeholder="auto"></label><label>Bin col <input id="c_bin_col" value="${esc(c.bin_col)}" placeholder="auto"></label>
+<label>Value col <input id="c_value_col" value="${esc(c.value_col)}" placeholder="auto"></label><label>Total col <input id="c_total_col" value="${esc(c.total_col)}" placeholder="auto"></label>
+<button type="button" class="b" onclick="saveCfg()">Save settings</button></div>
+${P?`<p class="hint">Columns in last file: ${esc(P.columns.join(" | "))}</p>`:''}</details></div>
+${P&&P.trend?trendCards(P):''}
+<div class="card"><h2>3. Last-${c.window_days}-day loss Pareto</h2>${P?par:'<p class="hint">No import yet.</p>'}</div>
+<div class="card"><h2>4. Kanban <span class="hint">drag cards between columns · click a card to edit / promote</span></h2><div class="board">${S.kcols.map(col).join("")}</div></div>
+${sc?`<div class="card"><h2>${esc(sc.product)} · ${esc(sc.bin)} · ${fx(sc.loss_pct)}% <span class="pill">${esc(sc.column)}</span></h2>
+<div class="row"><label>Category <select id="e_cat">${["TBD","test_sequence","nand_array","process"].map(o=>`<option ${o==sc.category?'selected':''}>${o}</option>`).join("")}</select></label>
+<label>Move to <select id="e_col">${S.kcols.map(o=>`<option ${o==sc.column?'selected':''}>${o}</option>`).join("")}</select></label>
+<input id="e_note" style="flex:1;min-width:240px" value="${esc(sc.note)}" placeholder="Note / hypothesis"><button type="button" class="b" onclick="saveCard()">Save</button></div>
+<div class="row">${sc.inv?`Linked: <a class="lnk" onclick="go('inv','${esc(sc.inv)}')">${esc(sc.inv)}</a>`:`<input id="e_inv" value="${nextInvId()}" size="9" aria-label="New investigation ID"><button type="button" class="b alt" onclick="promote()">Promote → Investigation</button><span class="hint">creates INV, sets baseline loss, G1 done</span>`}</div>
+<h3>Loss history</h3><table><tr><th>Import</th><th>Window</th><th>Loss %</th><th>Δ</th></tr>${sc.history.slice().reverse().map(h=>`<tr><td>${esc(h.time)}</td><td>${esc(h.window)}</td><td>${fx(h.loss_pct)}</td><td>${fx(h.delta)}</td></tr>`).join("")}</table></div>`:''}`}
+function lineChart(o){/* o:{x,series:[{name,color,data,dash}],yfmt,low:[bool],h} */
+const W=640,H=o.h||240,L=46,R=26,T=12,B=40,pw=W-L-R,ph=H-T-B,n=o.x.length;
+const ok=i=>!(o.low&&o.low[i]);
+let vals=o.series.filter(s=>!s.ref).flatMap(s=>s.data.filter((v,i)=>v!=null&&isFinite(v)&&ok(i)));
+if(!vals.length)vals=o.series.flatMap(s=>s.data.filter(v=>v!=null&&isFinite(v)));if(!n||!vals.length)return'<p class="hint">No data</p>';
+let lo=Math.min(...vals),hi=Math.max(...vals);o.series.filter(s=>s.ref).forEach(s=>{hi=Math.max(hi,s.data[0]*1.15)});if(o.zero)lo=Math.min(0,lo);if(hi-lo<1e-9){hi+=0.5;lo-=0.5}const pad=(hi-lo)*0.08;hi+=pad;if(!o.zero)lo-=pad;if(o.cap!=null)hi=Math.min(hi,o.cap);
+const X=i=>L+(n==1?pw/2:i*pw/(n-1)),Y0=v=>T+ph-(v-lo)/(hi-lo)*ph,Y=v=>Math.max(T,Math.min(T+ph,Y0(v))),clip=v=>v>hi||v<lo;let g='';
+for(let k=0;k<=4;k++){const v=lo+(hi-lo)*k/4,y=Y(v);g+=`<line class="grid" x1="${L}" x2="${W-R}" y1="${y}" y2="${y}"/><text x="${L-6}" y="${y+4}" text-anchor="end">${o.yfmt(v)}</text>`}
+const step=Math.max(1,Math.ceil(n/8));o.x.forEach((x,i)=>{if((i%step==0&&(i==n-1||n-1-i>=step*0.6))||i==n-1)g+=`<text x="${X(i)}" y="${H-B+16}" text-anchor="${i==n-1&&n>1?'end':'middle'}">${esc(x.length>7?x.slice(5):x)}</text>`});
+g+=`<line class="ax" x1="${L}" x2="${W-R}" y1="${T+ph}" y2="${T+ph}"/>`;
+o.series.forEach(s=>{let d='',pen=false;s.data.forEach((v,i)=>{if(v==null||!isFinite(v)){pen=false;return}d+=(pen?'L':'M')+X(i).toFixed(1)+' '+Y(v).toFixed(1);pen=true});
+g+=`<path d="${d}" fill="none" stroke="${s.color}" stroke-width="2" ${s.dash?'stroke-dasharray="5 4"':''}/>`;
+if(s.ref)return;s.data.forEach((v,i)=>{if(v==null||!isFinite(v))return;const lw=o.low&&o.low[i];
+if(clip(v)){const y=Y(v),up=v>hi;g+=`<path d="M${X(i)-5} ${up?y+7:y-7} L${X(i)+5} ${up?y+7:y-7} L${X(i)} ${y}Z" fill="${s.color}" opacity=".7"><title>${esc(s.name)} ${esc(o.x[i])}: ${o.yfmt(v)} (off-scale${o.n?', n='+o.n[i]:''})</title></path>`;return}
+g+=`<circle cx="${X(i)}" cy="${Y(v)}" r="${lw?2.5:3.5}" fill="${lw?'var(--card)':s.color}" stroke="${s.color}" stroke-width="1.5"><title>${esc(s.name)} ${esc(o.x[i])}: ${o.yfmt(v)}${o.n?' (n='+o.n[i]+')':''}</title></circle>`})});
+return`<svg class="chart" viewBox="0 0 ${W} ${H}" role="img" aria-label="${esc(o.title||'chart')}">${g}</svg>`}
+function barChart(o){const W=innerWidth<800?560:1200,L=170,R=70,rowH=22,T=18,n=o.items.length,H=T+n*rowH+8,mx=Math.max(...o.items.map(i=>i.v),1e-9),pw=W-L-R;
+let g=`<line class="ax" x1="${L}" x2="${L}" y1="${T}" y2="${H-6}"/>`;if(o.thr!=null&&o.thr<=mx){const x=L+o.thr/mx*pw;g+=`<line x1="${x}" x2="${x}" y1="${T}" y2="${H-6}" stroke="#C0392B" stroke-dasharray="4 3"/><text x="${x+4}" y="${T-5}" style="fill:#C0392B">threshold ${o.thr}%</text>`}
+o.items.forEach((it,k)=>{const y=T+k*rowH,w=Math.max(1,it.v/mx*pw);g+=`<text x="${L-6}" y="${y+15}" text-anchor="end">${esc(it.l.length>22?it.l.slice(0,21)+'…':it.l)}</text><rect x="${L}" y="${y+4}" width="${w}" height="${rowH-8}" rx="2" fill="${it.v>=o.thr?'#0E7C86':'#9FB3C8'}"><title>${esc(it.l)}: ${it.v.toFixed(3)}%</title></rect><text x="${L+w+4}" y="${y+15}">${it.v.toFixed(3)}</text>`});
+return`<svg class="chart" viewBox="0 0 ${W} ${H}" role="img" aria-label="Loss Pareto">${g}</svg>`}
+function trendCards(P){const T=P.trend[grain],lab=P.trend.labels,minN=P.trend.min_wafers,low=T.wafers.map(n=>n<minN),bins=Object.keys(T.bins);
+const ser=bins.map((b,k)=>({name:lab[b],color:PAL[k%PAL.length],data:hidden.has(b)?T.x.map(()=>null):T.bins[b]}));
+const thr=S.kcfg.threshold_pct;
+return`<div class="card"><h2 style="display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px"><span>2. WLBI trend · ${esc(P.product)} <span class="hint">${esc((P.devices||[]).join(', '))}</span></span>
+<span class="seg" role="group" aria-label="Grain"><button type="button" class="${grain=='week'?'on':''}" onclick="grain='week';render()">Weekly</button><button type="button" class="${grain=='month'?'on':''}" onclick="grain='month';render()">Monthly</button></span></h2>
+<div class="g2"><div><h3>Pass yield % (mean of wafers)</h3>${lineChart({x:T.x,n:T.wafers,low,cap:100,title:'Yield',yfmt:v=>v.toFixed(2),series:[{name:'Yield',color:'#0B1F3A',data:T.yield}]})}</div>
+<div><h3>Top-bin loss % ${P.window.window?'':''}</h3>${lineChart({x:T.x,n:T.wafers,low,zero:true,title:'Top bin loss',yfmt:v=>v.toFixed(2),series:ser.concat([{name:'threshold',color:'#C0392B',dash:true,ref:true,data:T.x.map(()=>thr)}])})}
+<div class="lg">${bins.map((b,k)=>`<label><input type="checkbox" ${hidden.has(b)?'':'checked'} onchange="tog('${esc(b)}')"><span class="sw" style="background:${PAL[k%PAL.length]}"></span>${esc(lab[b])}</label>`).join('')}<span class="hint">- - threshold</span></div></div></div>
+<h3>Wafers per ${grain}</h3>${barsN(T)}
+<p class="hint">Open circles = fewer than ${minN} wafers (low confidence, excluded from axis scaling). ▲▼ = off-scale point (hover for value). Latest test per fablot+wafer. Values are mean of per-wafer bin %.</p></div>`}
+function barsN(T){const W=innerWidth<800?560:1200,H=90,L=46,R=12,n=T.x.length,mx=Math.max(...T.wafers,1),bw=(W-L-R)/n;
+return`<svg class="chart" viewBox="0 0 ${W} ${H}" aria-label="Wafer count">${T.wafers.map((v,i)=>{const h=v/mx*(H-34);return`<rect x="${L+i*bw+2}" y="${H-16-h}" width="${Math.max(1,bw-4)}" height="${h}" fill="${v<S.pareto.trend.min_wafers?'#CBD5E1':'#0E7C86'}"><title>${esc(T.x[i])}: ${v}</title></rect><text x="${L+i*bw+bw/2}" y="${H-18-h-2}" text-anchor="middle">${v}</text>`}).join('')}<line class="ax" x1="${L}" x2="${W-R}" y1="${H-16}" y2="${H-16}"/></svg>`}
+function tog(b){hidden.has(b)?hidden.delete(b):hidden.add(b);render()}
+function bindKanban(){dropZone("#wdrop","#wfp",f=>upload(f,"/api/wlbi_upload"));
+document.querySelectorAll(".kc").forEach(c=>{c.addEventListener("dragstart",e=>e.dataTransfer.setData("text/plain",c.dataset.id));
+c.addEventListener("keydown",e=>{if(e.key=="Enter"){selCard=c.dataset.id;render()}})});
+document.querySelectorAll(".col").forEach(c=>{c.addEventListener("dragover",e=>{e.preventDefault();c.classList.add("over")});c.addEventListener("dragleave",()=>c.classList.remove("over"));
+c.addEventListener("drop",e=>{e.preventDefault();c.classList.remove("over");const id=e.dataTransfer.getData("text/plain");if(id)api("/api/k_move",{card:id,column:c.dataset.col})})})}
+function saveCfg(){const f={};["product","device_filter","window_days","threshold_pct","format","value_is","date_col","bin_col","value_col","total_col"].forEach(k=>f[k]=$("#c_"+k).value);
+const w=parseInt(f.window_days),t=parseFloat(f.threshold_pct);if(!(w>=1&&w<=366))return toast({ok:false,msg:"Window days must be 1-366"});if(!(t>=0&&t<100))return toast({ok:false,msg:"Threshold must be 0-100"});api("/api/k_cfg",{fields:f})}
+async function saveCard(){const sc=S.board.cards.find(x=>x.id==selCard);await api("/api/k_edit",{card:selCard,fields:{category:$("#e_cat").value,note:$("#e_note").value}});const col=$("#e_col")?.value;if(col&&col!=sc.column)api("/api/k_move",{card:selCard,column:col})}
+function promote(){const id=$("#e_inv").value.trim();if(!/^[\w-]+$/.test(id))return toast({ok:false,msg:"Invalid ID"});api("/api/k_promote",{card:selCard,id})}
+function invTable(){if(!S.invs.length)return'<p class="hint">No investigations. Promote a Kanban card or create one in Investigations.</p>';
+return`<table><tr><th>ID</th><th>Product / Bin</th><th>Gates G0→G7</th><th>Current</th><th>Decision</th><th>Next action</th></tr>${S.invs.map(x=>`<tr><td><a class="lnk" onclick="go('inv','${esc(x.id)}')">${esc(x.id)}</a></td><td>${esc(x.manifest.product)} / ${esc(x.manifest.target_bin)}</td><td>${gateBar(x.manifest)}</td><td>${esc(curGate(x.manifest))}</td><td><span class="pill">${esc(x.review.engineer_decision)}</span></td><td>${esc(x.manifest.next_action)}</td></tr>`).join("")}</table>`}
+function detail(x){const m=x.manifest,r=x.review;
+return`<div class="card"><h2>${esc(x.id)} · ${esc(m.product)} / ${esc(m.target_bin)} <a class="lnk" style="font-size:12px;margin-left:10px" onclick="openP('01_investigations/${esc(x.id)}')">open folder</a></h2>
+<h3>Gates</h3><div class="gatebox">${Object.entries(m.gates).map(([k,v])=>`<div><b>${esc(k)}</b><select onchange="setGate('${esc(x.id)}','${esc(k.split(' ')[0])}',this.value)">${["todo","doing","done","blocked"].map(s=>`<option ${s==v?'selected':''}>${s}</option>`).join("")}</select></div>`).join("")}</div>
+<p class="hint">G6/G7 stay locked until a G5 engineer decision exists.</p>
+<h3>Plan</h3><div class="row"><label>Next action</label><input id="d_na" style="flex:1;min-width:260px" value="${esc(m.next_action)}"></div>
+<div class="row"><label>Category</label><select id="d_cat">${["TBD (test_sequence / nand_array / process)","test_sequence","nand_array","process"].map(c=>`<option ${c==m.category?'selected':''}>${c}</option>`).join("")}</select>
+<label>Baseline loss %</label><input id="d_loss" style="width:90px" value="${m.baseline.loss_pct??""}"><label>Scope</label><input id="d_scope" style="flex:1;min-width:180px" value="${esc(m.scope.date_range)}">
+<button type="button" class="b" onclick="saveMan('${esc(x.id)}')">Save plan</button></div>
+<h3>Engineer decision (G5)</h3><div class="row"><span class="pill">current: ${esc(r.engineer_decision)}</span><select id="d_dec">${S.decision_types.map(d=>`<option>${d}</option>`).join("")}</select>
+<input id="d_why" style="flex:1;min-width:260px" placeholder="Rationale (required)"><button type="button" class="b alt" onclick="decide('${esc(x.id)}')">Record decision</button></div>
+${r.history.length?`<table><tr><th>Time</th><th>Decision</th><th>Rationale</th></tr>${r.history.slice().reverse().map(h=>`<tr><td>${esc(h.time)}</td><td>${esc(h.decision)}</td><td>${esc(h.rationale)}</td></tr>`).join("")}</table>`:""}
+<h3>Notes (notes.md)</h3><textarea id="d_notes">${esc(x.notes)}</textarea><div class="row"><button type="button" class="b" onclick="saveNotes('${esc(x.id)}')">Save notes</button></div>
+<h3>Files</h3>${x.files.length?`<table><tr><th>Kind</th><th>File</th><th>Size</th></tr>${x.files.map(f=>`<tr><td>${f.kind}</td><td><a class="lnk" onclick="openP('01_investigations/${esc(x.id)}/${f.kind}/${esc(f.name)}')">${esc(f.name)}</a></td><td>${(f.size/1024).toFixed(1)} KB</td></tr>`).join("")}</table>`:'<p class="hint">No files. Use the Inbox tab.</p>'}</div>`}
+function dropZone(z,inp,fn){const d=$(z);["dragover","dragenter"].forEach(e=>d.addEventListener(e,ev=>{ev.preventDefault();d.classList.add("over")}));
+["dragleave","drop"].forEach(e=>d.addEventListener(e,ev=>{ev.preventDefault();d.classList.remove("over")}));d.addEventListener("drop",ev=>fn(ev.dataTransfer.files));$(inp).addEventListener("change",ev=>fn(ev.target.files))}
+async function qlog(){const t=$("#ql_t").value.trim();if(!t)return toast({ok:false,msg:"Enter text"});await api("/api/log",{text:t,id:$("#ql_id").value})}
+async function newInv(){const id=$("#n_id").value.trim(),p=$("#n_p").value.trim(),b=$("#n_b").value.trim();if(!id||!p||!b)return toast({ok:false,msg:"ID, product and bin are required"});const r=await api("/api/new",{id,product:p,bin:b});if(r.ok)go("inv",id)}
+function setGate(id,g,s){api("/api/gate",{id,gate:g,status:s})}
+function saveMan(id){const l=$("#d_loss").value.trim();if(l&&isNaN(parseFloat(l)))return toast({ok:false,msg:"Loss % must be a number"});api("/api/manifest",{id,fields:{next_action:$("#d_na").value,category:$("#d_cat").value,loss_pct:l,scope_text:$("#d_scope").value}})}
+function decide(id){const w=$("#d_why").value.trim();if(!w)return toast({ok:false,msg:"Rationale is required"});api("/api/decide",{id,decision:$("#d_dec").value,rationale:w})}
+function saveNotes(id){api("/api/notes",{id,text:$("#d_notes").value})}
+function fileIt(k){if(!S.invs.length)return toast({ok:false,msg:"Create an investigation first"});api("/api/file",{name:S.inbox[k],id:$("#fi_"+k).value,kind:$("#fk_"+k).value})}
+async function upload(files,ep){for(const f of files){const r=await fetch(ep,{method:"POST",headers:{"X-Filename":encodeURIComponent(f.name)},body:f});toast(await r.json())}load()}
+/* ---- SQL Workbench tab (v0.6) ---- */
+let SQ=null,sqJob=null,sqSel=null,sqPoll=null;
+const sqH={"X-YIP":"1","Content-Type":"application/json"};
+async function sqGet(p){const r=await fetch(p,{headers:{"X-YIP":"1"}});return r.json()}
+async function sqPost(p,b){const r=await fetch(p,{method:"POST",headers:sqH,body:JSON.stringify(b||{})});const j=await r.json();toast(j);return j}
+async function sqlView(){const v=$("#view");v.innerHTML='<div class="card"><p class="hint">Loading...</p></div>';SQ=await sqGet("/api/sqlwb/state");sqDraw()}
+function sqDraw(){if(tab!="sql")return;const t=SQ.tool,c=t.cfg,v=$("#view");
+const chip=(ok,a,b)=>`<span class="pill" style="background:${ok?'#0E7C86':'#C0392B'};color:#fff">${ok?a:b}</span>`;
+const jobs=SQ.jobs||[],cj=jobs.find(j=>j.id==sqJob)||jobs[0];
+v.innerHTML=`<div class="card"><h2>SQL Workbench connection</h2>
+<div class="row">${chip(t.jar,"SQL Workbench found","SQL Workbench NOT found")} ${chip(!!t.java,"Java found","Java NOT found")} <span class="hint">Connect VPN first. The password stays in the SQL Workbench profile - this app never stores it.</span></div>
+<div class="row"><label>Folder</label><input id="sq_dir" style="flex:1;min-width:300px" value="${esc(c.sqlwb_dir||t.dir)}" placeholder="folder that contains sqlworkbench.jar"></div>
+<div class="row"><label>Profile</label><input id="sq_prof" size="14" value="${esc(c.profile)}"><label>Java</label><input id="sq_java" style="flex:1;min-width:220px" value="${esc(c.java||t.java)}" placeholder="optional: full path to java.exe"><label>Timeout (min)</label><input id="sq_to" size="4" value="${c.timeout_min}">
+<button type="button" class="b alt" onclick="sqSave()">Save</button></div>
+<div class="row"><button type="button" class="b" onclick="sqOpen()" ${t.ready?'':'disabled'}>Open SQL Workbench</button>
+<button type="button" class="b alt" onclick="sqTest()" ${t.ready?'':'disabled'}>S0: Test connection (select current_date)</button></div></div>
+<div class="card"><h2>SQL files</h2>${SQ.files.length?`<table><tr><th>File</th><th>Modified</th><th>KB</th><th></th></tr>${SQ.files.map((f,i)=>`<tr><td>${esc(f.rel)}</td><td>${f.mtime}</td><td>${(f.size/1024).toFixed(1)}</td><td><button type="button" class="b ghost" onclick="sqView(${i})">View</button> <button type="button" class="b" onclick="sqRun(${i})" ${t.ready?'':'disabled'}>Run (batch)</button> <a class="lnk" onclick="openP('${esc(f.rel.replace(/\/[^\/]*$/,''))}')">folder</a></td></tr>`).join("")}</table>`:'<p class="hint">No .sql files yet. Put them in 01_investigations/&lt;INV&gt;/sql/ (render.py output), 06_kanban/sql/ or drop them in the Inbox.</p>'}
+<div id="sq_prev"></div></div>
+<div class="card"><h2>Runs</h2>${cj?`<div class="row"><span class="pill">${esc(cj.status)}</span><b>${esc(cj.rel)}</b><span class="hint">${esc(cj.started)}${cj.secs!=null?' · '+cj.secs+' s':''}${cj.rc!=null?' · rc='+cj.rc:''}</span>${cj.status=="running"?`<button type="button" class="b ghost" onclick="sqCancel('${cj.id}')">Cancel</button>`:''}</div>
+${cj.outputs&&cj.outputs.length?`<table><tr><th>Exported file</th><th>Data rows</th><th>KB</th></tr>${cj.outputs.map(o=>`<tr><td><a class="lnk" onclick="openP('${esc(o.rel)}')">${esc(o.rel)}</a></td><td>${o.data_rows??'-'}</td><td>${(o.size/1024).toFixed(1)}</td></tr>`).join("")}</table>`:''}
+<pre style="max-height:260px;overflow:auto">${esc(cj.log_tail||"")}</pre>${jobs.length>1?`<div class="hint">Recent: ${jobs.map(j=>`<a class="lnk" onclick="sqJob='${j.id}';sqDraw()">${j.id} ${esc(j.status)}</a>`).join(" · ")}</div>`:''}`:'<p class="hint">No run yet in this session. Logs are kept in 06_kanban/sqlwb_runs/.</p>'}</div>`;
+if(cj&&cj.status=="running"&&!sqPoll)sqPoll=setInterval(sqTick,1500);}
+async function sqTick(){const s=await sqGet("/api/sqlwb/state");SQ=s;if(!s.jobs.some(j=>j.status=="running")){clearInterval(sqPoll);sqPoll=null}sqDraw()}
+async function sqSave(){const r=await sqPost("/api/sqlwb/cfg",{fields:{sqlwb_dir:$("#sq_dir").value,profile:$("#sq_prof").value,java:$("#sq_java").value,timeout_min:$("#sq_to").value}});if(r.ok){SQ=await sqGet("/api/sqlwb/state");sqDraw()}}
+async function sqOpen(){await sqPost("/api/sqlwb/open")}
+async function sqTest(){const r=await sqPost("/api/sqlwb/test");if(r.job){sqJob=r.job;await sqTick()}}
+async function sqView(i){const f=SQ.files[i];sqSel=f.rel;const r=await sqGet("/api/sqlwb/file?p="+encodeURIComponent(f.rel));const l=r.lint||{errors:[],warnings:[]};
+$("#sq_prev").innerHTML=`<h3>${esc(f.rel)}</h3>${l.errors.map(e=>`<div class="up">BLOCK: ${esc(e)}</div>`).join("")}${l.warnings.map(e=>`<div style="color:var(--org)">WARN: ${esc(e)}</div>`).join("")}<pre style="max-height:300px;overflow:auto">${esc(r.text||r.msg||"")}</pre><div class="row"><button type="button" class="b ghost" onclick="sqCopy()">Copy path</button><span class="hint">Open the file in SQL Workbench: File &gt; Open (paste the path)</span></div>`}
+function sqCopy(){const p=(S.root+"/"+sqSel).replace(/\//g,S.root.includes("\\")?"\\":"/");navigator.clipboard&&navigator.clipboard.writeText(p).then(()=>toast({ok:true,msg:"Path copied"}))}
+async function sqRun(i,ack){const f=SQ.files[i];if(!ack&&!confirm("Run on Redshift (read-only SQL)?\n\n"+f.rel+"\n\nVPN connected and profile "+SQ.tool.cfg.profile+" saved in SQL Workbench?"))return;
+const r=await sqPost("/api/sqlwb/run",{rel:f.rel,ack:!!ack});
+if(r.need_ack){if(confirm(r.msg+"\n\nRun anyway?"))return sqRun(i,true);return}
+if(r.job){sqJob=r.job;await sqTick()}}
+async function sqCancel(id){await sqPost("/api/sqlwb/cancel",{id});await sqTick()}
+async function openP(p){const r=await fetch("/api/open?p="+encodeURIComponent(p));toast(await r.json())}
+load();
+</script></body></html>

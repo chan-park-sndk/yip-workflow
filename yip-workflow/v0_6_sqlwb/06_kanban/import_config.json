@@ -1,0 +1,28 @@
+{
+  "product": "B10X3",
+  "window_days": 30,
+  "threshold_pct": 0.1,
+  "format": "auto",
+  "date_col": "",
+  "bin_col": "",
+  "value_col": "",
+  "total_col": "",
+  "value_is": "auto",
+  "_value_is_options": "auto | loss_pct | fail_count | yield_pct",
+  "exclude_cols": [
+    "Lot",
+    "LotID",
+    "Lot ID",
+    "Wafer",
+    "WaferID",
+    "Product",
+    "Tester",
+    "Yield",
+    "KGD",
+    "KGD Yield",
+    "Total",
+    "Qty",
+    "Input",
+    "Tested"
+  ]
+}

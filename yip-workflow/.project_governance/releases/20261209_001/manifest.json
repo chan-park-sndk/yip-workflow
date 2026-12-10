@@ -1,0 +1,14 @@
+{
+  "release": "20261209_001",
+  "project": "Project_Governance",
+  "hashes": {
+    "DESIGN.md": "ff59d4422006ddade16a69da03c2a0dfdbe5f24a95e8f0ba9052d85c9066a1dd",
+    "DECISIONS.md": "e01bf7a18e92579fe0a3e010a98a170264d82f4eee328dccd52cf24dcbb36b3a",
+    "PROJECT_STATE.md": "969bee2d40fc459e65a2c7d17a7e1a55cdccf27fdb1fa26a58665a4018ac95a4",
+    "SKILL.md": "3c21a1ce35622c512e1c6b08a149548a25916d6ffb8bdc26dc9cfeb9c4110df2",
+    "HANDOFF.md": "5c46594961c67e83633f99ff7e7fb04d71904aeda30c5814a831307314c5dc4f",
+    "NEXT_ACTIONS.md": "cd03add412fdad6f33c6c73eac1a2f699665c8a979f8899dd0b91578e317dd9a",
+    "CHANGELOG.md": "8153dc66db0b21b7fde274515dcefce188b9362971830c4b8ead0e2b744608fc",
+    "VERSION_LOG.md": "1198599305cc3e41c5770fe634a6e37f6af297f22baae7f44edafefbe77b0a30"
+  }
+}

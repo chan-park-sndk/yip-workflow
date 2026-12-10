@@ -1,0 +1,3 @@
+# Project Governance Operating Skill
+
+At session start read the latest exported context and base release. During work separate proposals, verified findings and approved decisions. At 'handoff 써줘' create a single schema-valid project_governance_import_v1 Markdown with base_release, per-artifact changes, evidence, approval states and next action. When GitHub Copilot was used, attach a factual implementation_report.json. Do not modify or publish active Copilot Skills automatically. Require Governance Diff review, Chan approval, immutable snapshot commit, mandatory VERSION_LOG and manifest verification.

@@ -1,0 +1,300 @@
+# BICS8 Die Risk Predictor Configuration
+
+database:
+  redshift:
+    port: 5439
+    connection_timeout: 30
+    ssl_mode: require          # unused / documentation-only
+
+
+# Base directory for data_prep + training outputs.
+# Can be overridden in CI/local via OUTPUT_BASE_DIR env var.
+output:
+  base_dir: "./outputs"
+
+# Data extraction/loading parameters (used by data_prep.py)
+processing:
+  technology: "BICS8_1T_D3_4P"
+  test_step_filter: "CFL"
+  hbin_threshold: 90
+  passing_die_sampling: 300000
+  # MT pass sampling strategy:
+  #   "recent"     -> ORDER BY teststart DESC + LIMIT passing_die_sampling
+  #                   (keeps the most recent passes; narrows to failure fablots)
+  #   "stratified" -> up to per_program_pass_quota passes PER testprogram,
+  #                   sampled across the whole teststart window (even program
+  #                   coverage; passes span all programs, not just failure ones)
+  #   "random"     -> uniform passing_die_sampling-sized sample across ALL passes
+  #                   via a deterministic pseudo-random key (seeded by
+  #                   sampling_seed); preserves the true program mix, no recency
+  #                   or per-program bias (per_program_pass_quota is ignored)
+  pass_sampling: "stratified"
+  per_program_pass_quota: 10000     # used only when pass_sampling: "stratified"
+  # When true, passes are limited to the exact testprograms seen in the fails.
+  passes_from_failure_programs: false
+  sampling_seed: 42                 # deterministic shuffle seed for "stratified" and "random" modes
+  # Optional shared cutoff for MT pass and fail queries. Rows with
+  # teststart <= this date are returned. Empty/absent = no cutoff. Use this
+  # to align the two queries so the temporal split has both classes on each
+  # side of the split date.
+  # build_inference_set.py uses this as its exclusive start (--mt-after), so inference = Nov 16+.
+  teststart_before: "2026-11-15"
+  teststart_after: "2026-06-01"
+  # Optional allow-list of fab lot IDs. Empty list = no filter (query every
+  # fablot in the technology). Populate this to keep Redshift + GalaXY queries
+  # from ballooning (see notebook for the hand-picked list used historically).
+  fablot_allowlist: []
+  # Optional testprogramname substring filter, applied as LIKE '%pattern%' to
+  # both the MT failures and MT passes queries. Empty string = no filter.
+  testprogramname_filter: "ten"
+  # Optional testblock substring filter. Any row whose testblock LIKE '%pattern%'
+  # matches at least one entry is kept. Empty list = no filter. These match the
+  # historical notebook values for QLC EPR + processing bincheck.
+  testblocks:
+    - "tb__9483__RMA_sp_tlc_epr_pf_1_scr13476b8x3p0p0__nvcc"
+    #- "tb__8117__ARRAY_slc_epr_aa_pat_pf_2_scr13017b8xcp0p0__nvcc"
+    #- "tb__8116__ARRAY_slc_epr_55_pat_pf_1_scr13017b8xcp0p0__nvcc"
+    #-"tb__3358__Processing_bincheck_pf_1_scr13633b8xcp0p0__nvcc"
+    #-"tb__7295__USERMODE_qlc_epr_bychunk_onetp_pf_2_scr13209b8xc4p3p0__uvcc"
+    #- "tb__6765__COL_bl_openff_outgoing_pf_3_scr11734b8xcp5p1__nvcc"
+    #- "tb__3360__Processing_bincheck_pf_2_scr13633b8xcp2p2__nvcc"
+  test_area_steps:
+    # KGD is optional. To skip it entirely (for products that don't produce
+    # SBI1/SKG1), either delete the KGD block below or pass `--no_kgd` to
+    # scripts/data_prep.py. All four steps map to GalaXY job submissions.
+    DS:
+      - SME1
+      - SME2
+    KGD:
+      - SBI1
+      - SKG1
+
+# Data preprocessing parameters (used by DataPreprocessor)
+preprocessing:
+  nan_threshold: 0.9              # Drop columns with more than this fraction of NaN
+  nan_threshold_rows: 0.6         # Drop rows with more than this fraction of NaN
+  passing_downselect_count: 500000  # Max passing samples to keep
+  random_seed: 42
+  val_test_size: 0.3              # combined holdout fraction (validation + test split) from full dataset.
+  val_size: 0.2                   # the final validation set fraction
+  test_size: 0.1                  # the final test set fraction
+  # Split strategy: "random" (stratified random), "temporal" (sort by
+  # teststart and slice tail), or "date_bounded" (requires train_end_date +
+  # test_start_date below).
+  split_mode: "date_bounded"
+  # Optional explicit date-bounded temporal split (only used when
+  # split_mode: "date_bounded"). Rows with teststart <= train_end_date form
+  # the train pool (val is carved from its tail per val_size); rows with
+  # teststart >= test_start_date become test; rows between are dropped.
+  # Format: YYYY-MM-DD.
+  # A bare date means midnight, so include the time to keep all of Oct 31 in train.
+  train_end_date: "2026-10-31 23:59:59"
+  test_start_date: "2026-11-01"
+
+  # Column-name prefix filters applied to the combined feature-rich feather.
+  # A column is kept if it starts with a prefix in feature_groups.YES and
+  # does NOT start with any prefix in feature_groups.NO.
+  # feature_groups.MAYBE is ignored by default -- move entries into `YES`
+  # if you want them kept.
+  feature_groups:
+    YES:
+      - bl_
+      - bldbusld_
+      - ana_dft_
+      - bbk_
+      - cinfo_
+      - prgloop_
+      - prgsvloop_
+      - tprog_
+      - vth_
+      - wlrc_
+      - bcol_
+      - c1res_
+      - crd_
+      - dac_
+      - datapath_
+      - dinout_
+      - dindout_
+      - eld_
+      - icc_
+      - ion_
+      - margin_
+      - sa_latch_
+      - sfbc_
+      - tempcode_
+      - wlwl_
+      - dmat
+    MAYBE:
+      - layerbb_
+      - bbm_
+      - blkselld_
+      - celsrcstep_
+      - dvcg_
+      - dvreadk_
+      - enblop_
+      - f_crd_
+      - gcwres_
+      - irec_
+      - multiblk_
+      - ron_
+      - sblk_
+      - vcg_
+      - vpgmu_
+    NO:
+      - dftcpg
+      - dnor
+      - each
+      - eread
+      - ezz
+      - fillg
+      - flag
+      - pf
+      - repor
+      - yiodin
+      - GBB_Max
+      - col_
+      - Plane Number
+      - ftestnum
+      - bin
+      - param
+      - global_theta
+      - failmode
+      - wafer
+      - fablot
+      - diex
+      - diey
+      - ds_xadd # matches diex, not sure why we have two
+      - ds_yadd # matches diey, not sure why we have two
+      - bbk_total
+      - gbb_out_
+
+# Feature selection parameters (RFE with XGBoost)
+feature_selection:
+  method: "rfe"                   # unused / documentation-only (pipeline always runs RFE; 'anova' branch not implemented)
+  n_features_to_select: 1000
+  step: 0.01                      # RFE elimination step (fraction per iteration)
+  tree_method: "hist"
+  device: "cuda"                  # 'cuda' or 'cpu'
+  eval_metric: "aucpr"
+  scale_pos_weight: 0.004         # default = sum of fails/sum of pass
+  # Legacy ANOVA parameters (kept for backward compatibility)
+  p_value_threshold: 0.05         # unused / documentation-only (legacy ANOVA)
+  top_n_features: 100             # unused / documentation-only (legacy ANOVA)
+  effect_size_method: "cohens_d"  # unused / documentation-only (legacy ANOVA; not parsed)
+
+# XGBoost training with Optuna
+xgboost:
+  n_trials: 250
+  random_seed: 42
+  device: "cuda"                  # 'cuda' or 'cpu'
+  # Current Optuna search space defaults (from modeling/xgboost_trainer.py)
+  optuna_defaults:              # unused / documentation-only (search space hard-coded in trainer)
+    objective:
+      - "binary:logistic"
+      - "binary:logitraw"
+      - "binary:hinge"
+    booster:
+      - "gbtree"
+      - "dart"
+    reg_lambda: [1e-8, 1.0]        # log scale
+    reg_alpha: [1e-8, 1.0]         # log scale
+    subsample: [0.3, 1.0]
+    colsample_bytree: [0.3, 1.0]
+    eta: [1.0e-3, 0.5]             # log scale (tightened from 1e-7 to avoid degenerate low-lr trials)
+    max_depth: [3, 10]
+    min_child_weight: [1, 6]
+    gamma: [0.0, 5.0]
+    num_boost_round: [100, 1000]   # mapped to XGBClassifier.n_estimators
+    scale_pos_weight: [1.0e-3, 100.0]  # log scale (widened for high class-imbalance datasets)
+    eval_metric: "aucpr"          # fixed in trainer
+
+# CatBoost training with Optuna
+catboost:
+  n_trials: 250
+  random_seed: 42
+  device: "cuda"                  # unused / documentation-only (CatBoostConfig does not parse device)
+  # Current Optuna search space defaults (from modeling/catboost_trainer.py)
+  optuna_defaults:              # unused / documentation-only (search space hard-coded in trainer)
+    depth: [3, 10]
+    learning_rate: [1.0e-2, 0.5]     # log scale
+    reg_lambda: [1.0e-8, 1.0]        # log scale
+    rsm: [0.3, 1.0]
+    scale_pos_weight: [1.0e-3, 100.0]  # log scale (widened for high class-imbalance datasets)
+    random_strength: [1.0e-9, 10.0]  # log scale
+    bagging_temperature: [0.0, 1.0]
+    iterations: [100, 1000]          # tunable (was fixed at 100)
+    objective: "Logloss"             # fixed in trainer
+
+# LightGBM training with Optuna
+lightgbm:
+  n_trials: 250
+  random_seed: 42
+  device: "cpu"                    # 'cpu' or 'gpu' (LightGBM uses 'gpu', not 'cuda'; PyPI wheel is CPU-only)
+  # Current Optuna search space defaults (from modeling/lgbm_trainer.py)
+  optuna_defaults:              # unused / documentation-only (search space hard-coded in trainer)
+    num_leaves: [15, 255]
+    max_depth: [3, 12]
+    learning_rate: [1.0e-2, 0.5]       # log scale
+    n_estimators: [100, 1000]
+    reg_alpha: [1.0e-8, 1.0]           # log scale
+    reg_lambda: [1.0e-8, 1.0]          # log scale
+    subsample: [0.3, 1.0]              # needs subsample_freq >= 1 (set in trainer)
+    colsample_bytree: [0.3, 1.0]
+    min_child_samples: [5, 100]
+    scale_pos_weight: [1.0e-3, 100.0]  # log scale (widened for high class-imbalance datasets)
+    objective: "binary"                # fixed in trainer
+
+# Training pipeline toggles
+training:
+  train_xgboost: true
+  train_catboost: true
+  train_lightgbm: true
+  # Optional: sweep the decision threshold on the validation split and freeze the
+  # saved_dice-optimal value per model (writes {model}/decision_threshold.json).
+  tune_decision_threshold: true
+  # Dies per package. Training saved_dice = dies_per_package * (TN - FN);
+  # inference dies_saved = dies_per_package * TN - FN. Env: DIES_PER_PACKAGE.
+  dies_per_package: 7
+
+# Top-level model metadata. `type` is read by AppConfig (utils/config.py) and
+# used by monitoring (scripts/monitor.py) to pick the baseline model when no
+# monitoring.baseline_model_type is set; "XGBClassifier" aliases to "xgboost".
+# `prediction_threshold` is currently unused by the code (training defaults to
+# 0.5; the tuned value lives in {model}/decision_threshold.json when
+# training.tune_decision_threshold is true).
+model:
+  type: "XGBClassifier"
+  prediction_threshold: 0.5       # unused / documentation-only
+
+galaxy:
+  technology: "BICS8_1T_D3-4P"
+  extraction_type: "PARSED"
+  output_file_type: "CSV"
+  data_type: "as_uls_wcd_avro_filepath"
+  # Client-side wait per GalaXY job. Bump this if you keep hitting
+  # "did not complete within Xs" TimeoutError from wait_for_job.
+  max_wait_seconds: 28800          # 4h per job (3600/1h was tripping on congested days)
+  poll_interval_seconds: 30
+  # Max (fablot, wafer) pairs per GalaXY job. Batching prevents single Redshift
+  # queries from hitting the WLM "ExeTime2hrAbort" long-query rule and keeps
+  # each individual job small enough to finish inside max_wait_seconds.
+  batch_size: 200             # smaller jobs finish faster (was 500)
+  # When true, each GalaXY batch is shrunk to labeled MT dice and cached as a
+  # compact per-batch feather; the raw .gz/.csv are deleted right after. Caps
+  # peak disk at ~one raw batch instead of retaining every batch for the whole
+  # run. Resume still works (reads the slim feather). Set false for legacy
+  # behavior (keep full raw CSVs as the resume cache).
+  slim_cache: true
+  # Number of GalaXY batches downloaded/processed concurrently. Batches are
+  # fetched as their jobs become ready (not strict in-order), so a slow job no
+  # longer blocks ready ones. Higher = faster wall-clock but higher peak
+  # RAM/disk (each in-flight batch can be multi-GB before it is shrunk).
+  # 1 = legacy strict-serial behavior.
+  download_workers: 4
+
+# unused / documentation-only (setup_logging ignores this block: log level/format
+# come from the LOG_FORMAT env var + call args, log dir is caller-supplied).
+logging:
+  level: "INFO"
+  format: "%(asctime)s - %(name)s - %(levelname)s - %(message)s"
+  file_dir: "./logs"

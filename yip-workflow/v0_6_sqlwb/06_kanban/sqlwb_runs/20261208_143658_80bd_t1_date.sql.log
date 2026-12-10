@@ -1,0 +1,4 @@
+$ C:\Program Files\Eclipse Adoptium\jdk-17.0.21.9-hotspot\bin\java.exe -Xmx512m -cp C:\Users\18296\Documents\temp_product\Test_realted\AI-Powered_Tools\Workbench-Build133-with-optional-libs\sqlworkbench.jar;C:\Users\18296\Documents\temp_product\Test_realted\AI-Powered_Tools\Workbench-Build133-with-optional-libs\ext\* workbench.console.SQLConsole -profile=WLBI -script=C:\YIP_sandbox\v0_6_sqlwb\06_kanban\sql\t1_date.sql -abortOnError=true -displayResult=true
+
+Error: LinkageError occurred while loading main class workbench.console.SQLConsole
+	java.lang.UnsupportedClassVersionError: workbench/console/SQLConsole has been compiled by a more recent version of the Java Runtime (class file version 65.0), this version of the Java Runtime only recognizes class file versions up to 61.0

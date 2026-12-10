@@ -1,0 +1,25 @@
+{
+  "cards": [],
+  "imports": [
+    {
+      "time": "2026-12-07 14:10",
+      "file": "20261207_141019_WLBI_Trend_Pivot_Output (1).csv",
+      "product": "B10X3",
+      "window": "2026-11-05 ~ 2026-12-04",
+      "bins": 2,
+      "over_threshold": 0,
+      "created": 0,
+      "updated": 0
+    },
+    {
+      "time": "2026-12-07 14:17",
+      "file": "20261207_141716_WLBI_Trend_Pivot_Output (1).csv",
+      "product": "B10X3",
+      "window": "2026-11-05 ~ 2026-12-04",
+      "bins": 2,
+      "over_threshold": 0,
+      "created": 0,
+      "updated": 0
+    }
+  ]
+}

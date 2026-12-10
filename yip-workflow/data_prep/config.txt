@@ -1,0 +1,13 @@
+create a .env file and add the following:
+# Redshift Database Configuration
+REDSHIFT_USER=svc-pde-stg
+REDSHIFT_HOST=bdp-redshift-flash-prod.corp.sandisk.com
+REDSHIFT_PASSWORD="qscd15CNJd6Tt"
+REDSHIFT_PORT=5439
+REDSHIFT_DB=siliconops
+ 
+# GalaXY API Configuration
+GALAXY_URL=https://galaxy2-galaxy-uls.edge.sandisk.com/galaxy/parseddata
+GALAXY_JOB_STATUS_URL=https://galaxy2-jobmanager-uls.edge.sandisk.com/galaxy/jobs
+EMPLOYEE_ID=
+EMAIL_ID=

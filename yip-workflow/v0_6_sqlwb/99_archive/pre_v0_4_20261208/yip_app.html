@@ -1,0 +1,146 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><title>YIP Control</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<style>
+:root{--navy:#0B1F3A;--teal:#0E7C86;--org:#F2A33A;--light:#EEF3F7;--line:#D5DDE5;--txt:#1F2933;--gray:#5B6B7B;--red:#C0392B;--bg:#F7F9FB;--card:#fff}
+@media(prefers-color-scheme:dark){:root{--light:#1C2A3A;--line:#2E3E50;--txt:#E2E8F0;--gray:#9AA8B6;--bg:#0F1720;--card:#16212D}}
+*{box-sizing:border-box}body{margin:0;font-family:"Segoe UI",Calibri,sans-serif;color:var(--txt);background:var(--bg)}
+header{background:var(--navy);color:#fff;padding:12px 20px;display:flex;align-items:center;gap:16px;flex-wrap:wrap}
+header h1{font-size:18px;margin:0}header .sub{color:#CADCFC;font-size:12px}
+nav{display:flex;gap:4px;padding:0 20px;background:var(--card);border-bottom:1px solid var(--line);flex-wrap:wrap}
+nav button{border:0;background:none;padding:12px 14px;font-size:14px;cursor:pointer;color:var(--gray);border-bottom:3px solid transparent}
+nav button.on{color:var(--txt);font-weight:600;border-color:var(--teal)}
+main{padding:20px;max-width:1400px;margin:auto}
+.card{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:16px;margin-bottom:16px}
+h2{font-size:16px;margin:0 0 12px}h3{font-size:14px;margin:12px 0 8px;color:var(--teal)}
+table{border-collapse:collapse;width:100%}th,td{border-bottom:1px solid var(--line);padding:7px 8px;font-size:13px;text-align:left;vertical-align:top}
+th{background:var(--light)}
+.g{display:inline-block;width:22px;height:16px;border-radius:3px;margin-right:2px}
+.done{background:var(--teal)}.doing{background:var(--org)}.blocked{background:var(--red)}.todo{background:#CBD5E1}
+input,select,textarea{font:inherit;font-size:13px;padding:6px 8px;border:1px solid var(--line);border-radius:5px;background:var(--card);color:var(--txt)}
+textarea{width:100%;min-height:180px;font-family:Consolas,monospace}
+button.b{background:var(--teal);color:#fff;border:0;border-radius:5px;padding:7px 12px;cursor:pointer;font-size:13px}
+button.b.alt{background:var(--navy)}button.b.ghost{background:var(--card);color:var(--txt);border:1px solid var(--line)}
+button:focus-visible,a:focus-visible,select:focus-visible,input:focus-visible{outline:2px solid var(--org);outline-offset:2px}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:6px 0}
+.pill{display:inline-block;padding:2px 8px;border-radius:10px;font-size:12px;background:var(--light)}
+.gatebox{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.gatebox div{border:1px solid var(--line);border-radius:6px;padding:8px;font-size:12px}.gatebox select{width:100%;margin-top:4px}
+pre{background:var(--light);padding:12px;border-radius:6px;white-space:pre-wrap;font-size:12px;margin:0}
+#toast{position:fixed;right:16px;bottom:16px;max-width:480px;padding:10px 14px;border-radius:6px;color:#fff;display:none;font-size:13px;white-space:pre-wrap;z-index:9}
+.drop{border:2px dashed var(--teal);border-radius:8px;padding:18px;text-align:center;color:var(--gray)}.drop.over{background:var(--light)}
+a.lnk{color:var(--teal);cursor:pointer;text-decoration:underline}.hint{color:var(--gray);font-size:12px}
+.board{display:grid;grid-template-columns:repeat(6,minmax(170px,1fr));gap:10px;overflow-x:auto}
+.col{background:var(--light);border-radius:8px;padding:8px;min-height:260px}
+.col h4{margin:2px 4px 8px;font-size:13px;display:flex;justify-content:space-between}
+.col.over{outline:2px dashed var(--teal)}
+.kc{background:var(--card);border:1px solid var(--line);border-left:4px solid var(--teal);border-radius:6px;padding:8px;margin-bottom:8px;cursor:grab;font-size:12px}
+.kc.hi{border-left-color:var(--red)}.kc.mid{border-left-color:var(--org)}.kc.low{opacity:.6}
+.kc b{font-size:13px}.kc .l{font-size:16px;font-weight:700}.up{color:var(--red)}.dn{color:var(--teal)}
+.bar{height:14px;background:var(--teal);border-radius:2px}
+.kpi{display:flex;gap:10px;flex-wrap:wrap}.kpi div{background:var(--light);border-radius:6px;padding:8px 12px;font-size:12px}.kpi b{display:block;font-size:18px}
+@media(max-width:700px){.gatebox{grid-template-columns:repeat(2,1fr)}}
+</style></head><body>
+<header><h1>WLBI Yield Improvement · Control</h1><span class="sub" id="root"></span><span class="sub" id="now" style="margin-left:auto"></span><button class="b ghost" type="button" onclick="load()">Refresh</button></header>
+<nav id="tabs"></nav><main id="view"></main><div id="toast" role="status" aria-live="polite"></div>
+<script>
+const TABS=[["home","Today"],["kan","WLBI Kanban"],["inv","Investigations"],["inbox","Inbox"],["dec","Decisions"],["jour","Journal"]];
+let S=null,tab="home",cur=null,selCard=null;
+const $=s=>document.querySelector(s),esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const fx=(v,d=3)=>v==null||isNaN(v)?"-":Number(v).toFixed(d);
+function toast(r){const t=$("#toast");t.textContent=r.msg||(r.ok?"OK":"Error");t.style.background=r.ok?"#0E7C86":"#C0392B";t.style.display="block";clearTimeout(t._h);t._h=setTimeout(()=>t.style.display="none",6000)}
+async function api(p,b){const r=await fetch(p,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(b)});const j=await r.json();toast(j);await load();return j}
+async function load(){S=await(await fetch("/api/state")).json();$("#root").textContent=S.root;$("#now").textContent=S.now;render()}
+function nav(){const bl=S.board.cards.filter(c=>c.column=="Backlog").length;$("#tabs").innerHTML=TABS.map(([k,l])=>`<button type="button" class="${k==tab?'on':''}" onclick="go('${k}')">${l}${k=='inbox'&&S.inbox.length?' ('+S.inbox.length+')':''}${k=='kan'&&bl?' ('+bl+')':''}</button>`).join("")}
+function go(k,id){tab=k;if(id)cur=id;render()}
+function gateBar(m){return Object.entries(m.gates).map(([k,v])=>`<span class="g ${v}" title="${esc(k)}: ${v}"></span>`).join("")}
+function curGate(m){const e=Object.entries(m.gates).find(([k,v])=>v!="done");return e?e[0]:"All done"}
+function invOpts(sel){return S.invs.map(x=>`<option ${x.id==sel?'selected':''}>${esc(x.id)}</option>`).join("")}
+function nextInvId(){const n=S.invs.map(x=>parseInt((x.id.match(/(\d+)$/)||[0,0])[1])).reduce((a,b)=>Math.max(a,b),0);return "INV-"+String(n+1).padStart(3,"0")}
+function render(){nav();const v=$("#view");
+if(tab=="home"){const tk=Object.keys(S.journal)[0];
+v.innerHTML=`<div class="card"><h2>Routine check</h2><pre>${esc(S.check)}</pre></div>
+<div class="card"><h2>Quick log</h2><div class="row"><select id="ql_id" aria-label="Investigation"><option value="">(general)</option>${invOpts(cur)}</select>
+<input id="ql_t" aria-label="Log text" style="flex:1;min-width:240px" placeholder="What did you do / find? (Enter to save)"><button type="button" class="b" onclick="qlog()">Log</button></div></div>
+<div class="card"><h2>Investigations</h2>${invTable()}</div>
+<div class="card"><h2>Today's journal</h2><pre>${esc(tk&&tk.startsWith(S.now.slice(0,10))?S.journal[tk]:"(no entries today)")}</pre></div>`;
+$("#ql_t").addEventListener("keydown",e=>{if(e.key=="Enter")qlog()})}
+else if(tab=="kan")v.innerHTML=kanban(),bindKanban();
+else if(tab=="inv"){const x=S.invs.find(i=>i.id==cur);
+v.innerHTML=`<div class="card"><h2>New investigation</h2><div class="row"><input id="n_id" aria-label="ID" value="${nextInvId()}"><input id="n_p" aria-label="Product" placeholder="Product e.g. B8X3"><input id="n_b" aria-label="Bin" placeholder="Bin e.g. DUMMYWL_VT"><button type="button" class="b" onclick="newInv()">Create</button></div></div>
+<div class="card"><h2>Investigations</h2>${invTable()}</div>${x?detail(x):'<p class="hint">Select an investigation above.</p>'}`}
+else if(tab=="inbox"){v.innerHTML=`<div class="card"><h2>Add files to 90_inbox</h2><div class="drop" id="drop">Drop files here (chat .md, plots, docs ...)<br><br><input type="file" id="fp" multiple aria-label="Choose files"></div></div>
+<div class="card"><h2>Inbox (${S.inbox.length})</h2>${S.inbox.length?`<table><tr><th>File</th><th>File to</th><th></th></tr>${S.inbox.map((f,k)=>`<tr><td>${esc(f)}</td><td><select id="fi_${k}">${invOpts(cur)}</select> <select id="fk_${k}"><option>chat</option><option>data</option><option>evidence</option><option>doc</option></select></td><td><button type="button" class="b" onclick="fileIt(${k})">File</button></td></tr>`).join("")}</table>`:'<p class="hint">Inbox is empty.</p>'}</div>`;
+dropZone("#drop","#fp",f=>upload(f,"/api/upload"))}
+else if(tab=="dec"){v.innerHTML=`<div class="card"><h2>Decision log (append-only)</h2>${S.decisions.length?`<table><tr><th>Time</th><th>Inv</th><th>Decision</th><th>Rationale</th></tr>${S.decisions.map(d=>`<tr><td>${esc(d.time)}</td><td><a class="lnk" onclick="go('inv','${esc(d.inv)}')">${esc(d.inv)}</a></td><td><span class="pill">${esc(d.decision)}</span></td><td>${esc(d.rationale)}</td></tr>`).join("")}</table>`:'<p class="hint">No decisions yet.</p>'}</div>`}
+else if(tab=="jour"){v.innerHTML=Object.keys(S.journal).length?Object.entries(S.journal).map(([f,t])=>`<div class="card"><h2>${esc(f)}</h2><pre>${esc(t)}</pre></div>`).join(""):'<div class="card"><p class="hint">No journal yet.</p></div>'}}
+
+function kanban(){const B=S.board,c=S.kcfg,P=S.pareto,imp=B.imports.slice(-1)[0];
+const thr=c.threshold_pct,cards=B.cards,act=cards.filter(x=>!["Done","Keep"].includes(x.column));
+const tot=act.reduce((a,x)=>a+(x.below_threshold?0:x.loss_pct),0);
+let par="";if(P){const mx=Math.max(...P.pareto.map(p=>p.loss_pct),0.0001);
+par=`<table><tr><th>Bin</th><th style="width:40%">Loss % (${esc(P.window.window)})</th><th>Prev</th><th>Δ</th></tr>${P.pareto.slice(0,15).map(p=>`<tr><td>${p.loss_pct>=thr?'<b>':''}${esc(p.label||p.bin)}${p.loss_pct>=thr?'</b>':''}</td><td><div class="row" style="margin:0"><div class="bar" style="width:${Math.max(2,100*p.loss_pct/mx)}%;${p.loss_pct<thr?'opacity:.35':''}"></div>${fx(p.loss_pct)}</div></td><td>${fx(p.prev_pct)}</td><td class="${p.delta>0?'up':'dn'}">${p.delta==null?'-':(p.delta>0?'▲':'▼')+fx(Math.abs(p.delta))}</td></tr>`).join("")}</table>
+<p class="hint">${esc(P.file)} · ${P.rows} rows · QA ${esc(JSON.stringify(P.window.qa||{}))} · detected ${esc(JSON.stringify(P.detected))} · value=${esc(P.window.value_is)}</p>`}
+const col=k=>{const cs=cards.filter(x=>x.column==k).sort((a,b)=>b.loss_pct-a.loss_pct);
+return`<div class="col" data-col="${esc(k)}"><h4><span>${esc(k)}</span><span class="pill">${cs.length}</span></h4>${cs.map(x=>{const cls=x.below_threshold?'low':x.loss_pct>=thr*2?'hi':'mid';
+return`<div class="kc ${cls}" draggable="true" data-id="${esc(x.id)}" tabindex="0" onclick="selCard='${esc(x.id)}';render()"><b>${esc(x.bin)}</b><div class="l">${fx(x.loss_pct)}%</div>
+<div>${x.delta==null?'':`<span class="${x.delta>0?'up':'dn'}">${x.delta>0?'▲':'▼'} ${fx(Math.abs(x.delta))}</span> vs prev`}</div>
+<div class="hint">${esc(x.product)} · ${esc(x.category)}${x.inv?' · '+esc(x.inv):''}${x.below_threshold?' · below thr':''}</div></div>`}).join("")}</div>`};
+const sc=cards.find(x=>x.id==selCard);
+return`<div class="card"><h2>1. Import WLBI loss (Spotfire export)</h2>
+<div class="row"><div class="drop" id="wdrop" style="flex:1;min-width:280px">Drop Spotfire CSV / TXT export here<br><br><input type="file" id="wfp" accept=".csv,.txt,.tsv" aria-label="Choose Spotfire export"></div>
+<div style="min-width:280px"><div class="kpi"><div>Last import<b>${imp?esc(imp.time):'-'}</b></div><div>Window<b>${imp?esc(imp.window):'-'}</b></div><div>Open loss ≥${thr}%<b>${fx(tot,2)}%</b></div></div>
+<div class="row"><button type="button" class="b ghost" onclick="api('/api/k_reimport',{})">Re-import latest file</button></div></div></div>
+<details><summary class="hint" style="cursor:pointer">Import settings (product, window, threshold, column mapping)</summary>
+<div class="row"><label>Product <input id="c_product" value="${esc(c.product)}" size="8"></label><label>Window days <input id="c_window_days" value="${c.window_days}" size="4"></label>
+<label>Threshold % <input id="c_threshold_pct" value="${c.threshold_pct}" size="5"></label>
+<label>Format <select id="c_format">${["auto","long","wide"].map(o=>`<option ${o==c.format?'selected':''}>${o}</option>`).join("")}</select></label>
+<label>Value is <select id="c_value_is">${["auto","loss_pct","fail_count","yield_pct"].map(o=>`<option ${o==c.value_is?'selected':''}>${o}</option>`).join("")}</select></label></div>
+<div class="row"><label>Date col <input id="c_date_col" value="${esc(c.date_col)}" placeholder="auto"></label><label>Bin col <input id="c_bin_col" value="${esc(c.bin_col)}" placeholder="auto"></label>
+<label>Value col <input id="c_value_col" value="${esc(c.value_col)}" placeholder="auto"></label><label>Total col <input id="c_total_col" value="${esc(c.total_col)}" placeholder="auto"></label>
+<button type="button" class="b" onclick="saveCfg()">Save settings</button></div>
+${P?`<p class="hint">Columns in last file: ${esc(P.columns.join(" | "))}</p>`:''}</details></div>
+<div class="card"><h2>2. Last-${c.window_days}-day loss Pareto</h2>${P?par:'<p class="hint">No import yet.</p>'}</div>
+<div class="card"><h2>3. Kanban <span class="hint">drag cards between columns · click a card to edit / promote</span></h2><div class="board">${S.kcols.map(col).join("")}</div></div>
+${sc?`<div class="card"><h2>${esc(sc.id)} · ${fx(sc.loss_pct)}% <span class="pill">${esc(sc.column)}</span></h2>
+<div class="row"><label>Category <select id="e_cat">${["TBD","test_sequence","nand_array","process"].map(o=>`<option ${o==sc.category?'selected':''}>${o}</option>`).join("")}</select></label>
+<label>Move to <select id="e_col">${S.kcols.map(o=>`<option ${o==sc.column?'selected':''}>${o}</option>`).join("")}</select></label>
+<input id="e_note" style="flex:1;min-width:240px" value="${esc(sc.note)}" placeholder="Note / hypothesis"><button type="button" class="b" onclick="saveCard()">Save</button></div>
+<div class="row">${sc.inv?`Linked: <a class="lnk" onclick="go('inv','${esc(sc.inv)}')">${esc(sc.inv)}</a>`:`<input id="e_inv" value="${nextInvId()}" size="9" aria-label="New investigation ID"><button type="button" class="b alt" onclick="promote()">Promote → Investigation</button><span class="hint">creates INV, sets baseline loss, G1 done</span>`}</div>
+<h3>Loss history</h3><table><tr><th>Import</th><th>Window</th><th>Loss %</th><th>Δ</th></tr>${sc.history.slice().reverse().map(h=>`<tr><td>${esc(h.time)}</td><td>${esc(h.window)}</td><td>${fx(h.loss_pct)}</td><td>${fx(h.delta)}</td></tr>`).join("")}</table></div>`:''}`}
+function bindKanban(){dropZone("#wdrop","#wfp",f=>upload(f,"/api/wlbi_upload"));
+document.querySelectorAll(".kc").forEach(c=>{c.addEventListener("dragstart",e=>e.dataTransfer.setData("text/plain",c.dataset.id));
+c.addEventListener("keydown",e=>{if(e.key=="Enter"){selCard=c.dataset.id;render()}})});
+document.querySelectorAll(".col").forEach(c=>{c.addEventListener("dragover",e=>{e.preventDefault();c.classList.add("over")});c.addEventListener("dragleave",()=>c.classList.remove("over"));
+c.addEventListener("drop",e=>{e.preventDefault();c.classList.remove("over");const id=e.dataTransfer.getData("text/plain");if(id)api("/api/k_move",{card:id,column:c.dataset.col})})})}
+function saveCfg(){const f={};["product","window_days","threshold_pct","format","value_is","date_col","bin_col","value_col","total_col"].forEach(k=>f[k]=$("#c_"+k).value);
+const w=parseInt(f.window_days),t=parseFloat(f.threshold_pct);if(!(w>=1&&w<=366))return toast({ok:false,msg:"Window days must be 1-366"});if(!(t>=0&&t<100))return toast({ok:false,msg:"Threshold must be 0-100"});api("/api/k_cfg",{fields:f})}
+async function saveCard(){const sc=S.board.cards.find(x=>x.id==selCard);await api("/api/k_edit",{card:selCard,fields:{category:$("#e_cat").value,note:$("#e_note").value}});const col=$("#e_col")?.value;if(col&&col!=sc.column)api("/api/k_move",{card:selCard,column:col})}
+function promote(){const id=$("#e_inv").value.trim();if(!/^[\w-]+$/.test(id))return toast({ok:false,msg:"Invalid ID"});api("/api/k_promote",{card:selCard,id})}
+function invTable(){if(!S.invs.length)return'<p class="hint">No investigations. Promote a Kanban card or create one in Investigations.</p>';
+return`<table><tr><th>ID</th><th>Product / Bin</th><th>Gates G0→G7</th><th>Current</th><th>Decision</th><th>Next action</th></tr>${S.invs.map(x=>`<tr><td><a class="lnk" onclick="go('inv','${esc(x.id)}')">${esc(x.id)}</a></td><td>${esc(x.manifest.product)} / ${esc(x.manifest.target_bin)}</td><td>${gateBar(x.manifest)}</td><td>${esc(curGate(x.manifest))}</td><td><span class="pill">${esc(x.review.engineer_decision)}</span></td><td>${esc(x.manifest.next_action)}</td></tr>`).join("")}</table>`}
+function detail(x){const m=x.manifest,r=x.review;
+return`<div class="card"><h2>${esc(x.id)} · ${esc(m.product)} / ${esc(m.target_bin)} <a class="lnk" style="font-size:12px;margin-left:10px" onclick="openP('01_investigations/${esc(x.id)}')">open folder</a></h2>
+<h3>Gates</h3><div class="gatebox">${Object.entries(m.gates).map(([k,v])=>`<div><b>${esc(k)}</b><select onchange="setGate('${esc(x.id)}','${esc(k.split(' ')[0])}',this.value)">${["todo","doing","done","blocked"].map(s=>`<option ${s==v?'selected':''}>${s}</option>`).join("")}</select></div>`).join("")}</div>
+<p class="hint">G6/G7 stay locked until a G5 engineer decision exists.</p>
+<h3>Plan</h3><div class="row"><label>Next action</label><input id="d_na" style="flex:1;min-width:260px" value="${esc(m.next_action)}"></div>
+<div class="row"><label>Category</label><select id="d_cat">${["TBD (test_sequence / nand_array / process)","test_sequence","nand_array","process"].map(c=>`<option ${c==m.category?'selected':''}>${c}</option>`).join("")}</select>
+<label>Baseline loss %</label><input id="d_loss" style="width:90px" value="${m.baseline.loss_pct??""}"><label>Scope</label><input id="d_scope" style="flex:1;min-width:180px" value="${esc(m.scope.date_range)}">
+<button type="button" class="b" onclick="saveMan('${esc(x.id)}')">Save plan</button></div>
+<h3>Engineer decision (G5)</h3><div class="row"><span class="pill">current: ${esc(r.engineer_decision)}</span><select id="d_dec">${S.decision_types.map(d=>`<option>${d}</option>`).join("")}</select>
+<input id="d_why" style="flex:1;min-width:260px" placeholder="Rationale (required)"><button type="button" class="b alt" onclick="decide('${esc(x.id)}')">Record decision</button></div>
+${r.history.length?`<table><tr><th>Time</th><th>Decision</th><th>Rationale</th></tr>${r.history.slice().reverse().map(h=>`<tr><td>${esc(h.time)}</td><td>${esc(h.decision)}</td><td>${esc(h.rationale)}</td></tr>`).join("")}</table>`:""}
+<h3>Notes (notes.md)</h3><textarea id="d_notes">${esc(x.notes)}</textarea><div class="row"><button type="button" class="b" onclick="saveNotes('${esc(x.id)}')">Save notes</button></div>
+<h3>Files</h3>${x.files.length?`<table><tr><th>Kind</th><th>File</th><th>Size</th></tr>${x.files.map(f=>`<tr><td>${f.kind}</td><td><a class="lnk" onclick="openP('01_investigations/${esc(x.id)}/${f.kind}/${esc(f.name)}')">${esc(f.name)}</a></td><td>${(f.size/1024).toFixed(1)} KB</td></tr>`).join("")}</table>`:'<p class="hint">No files. Use the Inbox tab.</p>'}</div>`}
+function dropZone(z,inp,fn){const d=$(z);["dragover","dragenter"].forEach(e=>d.addEventListener(e,ev=>{ev.preventDefault();d.classList.add("over")}));
+["dragleave","drop"].forEach(e=>d.addEventListener(e,ev=>{ev.preventDefault();d.classList.remove("over")}));d.addEventListener("drop",ev=>fn(ev.dataTransfer.files));$(inp).addEventListener("change",ev=>fn(ev.target.files))}
+async function qlog(){const t=$("#ql_t").value.trim();if(!t)return toast({ok:false,msg:"Enter text"});await api("/api/log",{text:t,id:$("#ql_id").value})}
+async function newInv(){const id=$("#n_id").value.trim(),p=$("#n_p").value.trim(),b=$("#n_b").value.trim();if(!id||!p||!b)return toast({ok:false,msg:"ID, product and bin are required"});const r=await api("/api/new",{id,product:p,bin:b});if(r.ok)go("inv",id)}
+function setGate(id,g,s){api("/api/gate",{id,gate:g,status:s})}
+function saveMan(id){const l=$("#d_loss").value.trim();if(l&&isNaN(parseFloat(l)))return toast({ok:false,msg:"Loss % must be a number"});api("/api/manifest",{id,fields:{next_action:$("#d_na").value,category:$("#d_cat").value,loss_pct:l,scope_text:$("#d_scope").value}})}
+function decide(id){const w=$("#d_why").value.trim();if(!w)return toast({ok:false,msg:"Rationale is required"});api("/api/decide",{id,decision:$("#d_dec").value,rationale:w})}
+function saveNotes(id){api("/api/notes",{id,text:$("#d_notes").value})}
+function fileIt(k){if(!S.invs.length)return toast({ok:false,msg:"Create an investigation first"});api("/api/file",{name:S.inbox[k],id:$("#fi_"+k).value,kind:$("#fk_"+k).value})}
+async function upload(files,ep){for(const f of files){const r=await fetch(ep,{method:"POST",headers:{"X-Filename":encodeURIComponent(f.name)},body:f});toast(await r.json())}load()}
+async function openP(p){const r=await fetch("/api/open?p="+encodeURIComponent(p));toast(await r.json())}
+load();
+</script></body></html>

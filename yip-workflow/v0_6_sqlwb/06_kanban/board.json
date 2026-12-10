@@ -1,0 +1,170 @@
+{
+  "cards": [
+    {
+      "id": "B10X3:SBI1.10_IB.INCOMING_BB",
+      "product": "B10X3",
+      "bin": "10 INCOMING_BB",
+      "raw_bin": "SBI1.10_IB.INCOMING_BB",
+      "column": "Backlog",
+      "loss_pct": 0.2262,
+      "prev_pct": 0.0,
+      "delta": 0.2262,
+      "n": 163,
+      "below_threshold": false,
+      "category": "TBD",
+      "inv": "",
+      "owner": "Chan Park",
+      "note": "",
+      "created": "2026-12-08 14:02",
+      "updated": "2026-12-08 14:29",
+      "history": [
+        {
+          "time": "2026-12-08 14:02",
+          "window": "2026-11-05 ~ 2026-12-04",
+          "loss_pct": 0.2262,
+          "delta": 0.2262
+        },
+        {
+          "time": "2026-12-08 14:02",
+          "window": "2026-11-05 ~ 2026-12-04",
+          "loss_pct": 0.2262,
+          "delta": 0.2262
+        },
+        {
+          "time": "2026-12-08 14:29",
+          "window": "2026-11-05 ~ 2026-12-04",
+          "loss_pct": 0.2262,
+          "delta": 0.2262
+        }
+      ]
+    },
+    {
+      "id": "B10X3:SBI1.51_DV.DUMMYWL_VT",
+      "product": "B10X3",
+      "bin": "51 DUMMYWL_VT",
+      "raw_bin": "SBI1.51_DV.DUMMYWL_VT",
+      "column": "Investigating",
+      "loss_pct": 0.1867,
+      "prev_pct": 0.0667,
+      "delta": 0.1199,
+      "n": 163,
+      "below_threshold": false,
+      "category": "TBD",
+      "inv": "",
+      "owner": "Chan Park",
+      "note": "",
+      "created": "2026-12-08 14:02",
+      "updated": "2026-12-08 14:29",
+      "history": [
+        {
+          "time": "2026-12-08 14:02",
+          "window": "2026-11-05 ~ 2026-12-04",
+          "loss_pct": 0.1867,
+          "delta": 0.1199
+        },
+        {
+          "time": "2026-12-08 14:02",
+          "window": "2026-11-05 ~ 2026-12-04",
+          "loss_pct": 0.1867,
+          "delta": 0.1199
+        },
+        {
+          "time": "2026-12-08 14:29",
+          "window": "2026-11-05 ~ 2026-12-04",
+          "loss_pct": 0.1867,
+          "delta": 0.1199
+        }
+      ]
+    },
+    {
+      "id": "B10X3:SBI1.81_R0.TLCIMR",
+      "product": "B10X3",
+      "bin": "81 TLCIMR",
+      "raw_bin": "SBI1.81_R0.TLCIMR",
+      "column": "Investigating",
+      "loss_pct": 0.1313,
+      "prev_pct": 0.2095,
+      "delta": -0.0782,
+      "n": 163,
+      "below_threshold": false,
+      "category": "TBD",
+      "inv": "",
+      "owner": "Chan Park",
+      "note": "",
+      "created": "2026-12-08 14:02",
+      "updated": "2026-12-08 14:29",
+      "history": [
+        {
+          "time": "2026-12-08 14:02",
+          "window": "2026-11-05 ~ 2026-12-04",
+          "loss_pct": 0.1313,
+          "delta": -0.0782
+        },
+        {
+          "time": "2026-12-08 14:02",
+          "window": "2026-11-05 ~ 2026-12-04",
+          "loss_pct": 0.1313,
+          "delta": -0.0782
+        },
+        {
+          "time": "2026-12-08 14:29",
+          "window": "2026-11-05 ~ 2026-12-04",
+          "loss_pct": 0.1313,
+          "delta": -0.0782
+        }
+      ]
+    }
+  ],
+  "imports": [
+    {
+      "time": "2026-12-07 14:10",
+      "file": "20261207_141019_WLBI_Trend_Pivot_Output (1).csv",
+      "product": "B10X3",
+      "window": "2026-11-05 ~ 2026-12-04",
+      "bins": 2,
+      "over_threshold": 0,
+      "created": 0,
+      "updated": 0
+    },
+    {
+      "time": "2026-12-07 14:17",
+      "file": "20261207_141716_WLBI_Trend_Pivot_Output (1).csv",
+      "product": "B10X3",
+      "window": "2026-11-05 ~ 2026-12-04",
+      "bins": 2,
+      "over_threshold": 0,
+      "created": 0,
+      "updated": 0
+    },
+    {
+      "time": "2026-12-08 14:02",
+      "file": "20261208_140241_WLBI_Trend_Pivot_Output (1).csv",
+      "product": "B10X3",
+      "window": "2026-11-05 ~ 2026-12-04",
+      "bins": 123,
+      "over_threshold": 3,
+      "created": 3,
+      "updated": 0
+    },
+    {
+      "time": "2026-12-08 14:02",
+      "file": "20261208_140241_WLBI_Trend_Pivot_Output (1).csv",
+      "product": "B10X3",
+      "window": "2026-11-05 ~ 2026-12-04",
+      "bins": 123,
+      "over_threshold": 3,
+      "created": 0,
+      "updated": 3
+    },
+    {
+      "time": "2026-12-08 14:29",
+      "file": "20261208_142944_WLBI_Trend_Pivot_Output (1).csv",
+      "product": "B10X3",
+      "window": "2026-11-05 ~ 2026-12-04",
+      "bins": 123,
+      "over_threshold": 3,
+      "created": 0,
+      "updated": 3
+    }
+  ]
+}
