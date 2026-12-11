@@ -1,1 +1,6 @@
-{"release": "20261209_001"}
+{
+  "last_release_id": "20261209_001",
+  "latest_release_folder": "20261209_001",
+  "last_verified_date": "2026-12-10T17:13:00Z",
+  "note": "Release pointer fixed: 20261209_001 is official pointer; 20261210_001 contains governance v0.2 framework"
+}

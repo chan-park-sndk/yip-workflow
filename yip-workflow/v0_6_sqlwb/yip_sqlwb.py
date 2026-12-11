@@ -56,7 +56,7 @@ def _cands():
     for k in ("SQLWB_HOME", "WORKBENCH_HOME"):
         if os.environ.get(k): out.append(os.environ[k])
     bases = [os.path.join(h, d) for d in ("Downloads", "Documents", "Desktop", "Tools", "")] + \
-            [r"C:\SQLWBJ", r"C:\SQLWorkbench", r"C:\SQLWB", r"C:\Tools", r"C:\", r"D:\SQLWBJ", r"D:\Tools", r"C:\Program Files", r"C:\Program Files (x86)", os.path.dirname(ROOT)]
+            [r"C:\SQLWBJ", r"C:\SQLWorkbench", r"C:\SQLWB", r"C:\Tools", "C:\\", r"D:\SQLWBJ", r"D:\Tools", r"C:\Program Files", r"C:\Program Files (x86)", os.path.dirname(ROOT)]
     for b in bases:
         if not os.path.isdir(b): continue
         out.append(b)
